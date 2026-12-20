@@ -49,6 +49,55 @@ box('grand convention centre',-145,-215,75,48,8,white);box('museum district',150
 const trunkMat=material('tree trunks','#80634b'),leafMat=material('tree canopy','#4f8d62');function tree(x,z,s=1){let tr=B.MeshBuilder.CreateCylinder('street tree trunk',{diameter:1.1*s,height:5*s,tessellation:8},scene);tr.position.set(x,8.2+2.5*s,z);tr.material=trunkMat;let lf=B.MeshBuilder.CreateSphere('tree canopy',{diameter:7*s,segments:8},scene);lf.position.set(x,11+5*s,z);lf.material=leafMat;}
 for(let x=-300;x<=300;x+=18){tree(x,-300,.7);tree(x,300,.7);}for(let z=-260;z<=260;z+=18){tree(-350,z,.7);tree(350,z,.7);}for(let i=0;i<90;i++){let a=rnd()*Math.PI*2,r=18+Math.sqrt(rnd())*65;tree(-112+Math.cos(a)*r,92+Math.sin(a)*r,.55+rnd()*.35);}for(let i=0;i<38;i++){let a=rnd()*Math.PI*2,r=15+Math.sqrt(rnd())*45;tree(230+Math.cos(a)*r,165+Math.sin(a)*r,.6);}
 for(const [x,z,r] of [[-190,0,13],[190,0,13],[0,-245,12],[0,245,12]]){disc('landscaped roundabout island',x,z,r,r,6.8,park2);disc('roundabout fountain',x,z,r*.35,r*.35,7.5,waterMat);}
+
+/* Reference-led city expansion: winding canal, waterfront promenades and individually varied architecture. */
+const canalPath=bezier({x:-390,z:125},{x:-250,z:85},{x:-190,z:205},{x:-35,z:155},70)
+ .concat(bezier({x:-35,z:155},{x:95,z:105},{x:125,z:45},{x:245,z:78},70).slice(1))
+ .concat(bezier({x:245,z:78},{x:340,z:110},{x:390,z:65},{x:430,z:35},55).slice(1));
+ribbon('Grand Business Bay winding canal',canalPath,48,6.35,waterMat);
+ribbon('Canal north promenade',canalPath.map(p=>({x:p.x,z:p.z-27})),5,6.65,concrete);
+ribbon('Canal south promenade',canalPath.map(p=>({x:p.x,z:p.z+27})),5,6.65,concrete);
+for(let i=0;i<5;i++){const p=canalPath[Math.floor((i+1)*canalPath.length/6)];const bridge=B.MeshBuilder.CreateBox('signature canal bridge '+i,{width:24,height:2.4,depth:62},scene);bridge.position.set(p.x,8.3,p.z);bridge.rotation.y=(i%2?-.18:.12);bridge.material=concrete;}
+
+/* Unique low-rise and mid-rise buildings: different footprints, rooflines and facade massing. */
+const warmWhite=material('warm limestone facades','#e3dfd5'),terracotta=material('sandstone accents','#c69c76'),roofMat=material('roof details','#aab3b4');
+function bespokeBuilding(x,z,seedIndex){
+ const w=8+rnd()*13,d=8+rnd()*13,h=9+rnd()*27;
+ const style=seedIndex%7, pieces=[];
+ const core=B.MeshBuilder.CreateBox('bespoke architecture main volume',{width:w,height:h,depth:d},scene);
+ core.position.set(x,7+h/2,z);core.material=[white,warmWhite,glass,concrete][seedIndex%4];pieces.push(core);
+ if(style===0){let wing=B.MeshBuilder.CreateBox('offset L wing',{width:w*.42,height:h*.72,depth:d*1.35},scene);wing.position.set(x+w*.34,7+h*.36,z);wing.material=warmWhite;}
+ if(style===1){let roof=B.MeshBuilder.CreateCylinder('round architectural crown',{diameter:w*.8,height:3,tessellation:12},scene);roof.position.set(x,7+h+1.5,z);roof.scaling.z=d/w;roof.material=terracotta;}
+ if(style===2){let tower=B.MeshBuilder.CreateBox('setback upper floor',{width:w*.62,height:h*.32,depth:d*.62},scene);tower.position.set(x-w*.08,7+h*.82,z);tower.material=glass;}
+ if(style===3){let court=B.MeshBuilder.CreateBox('courtyard block wing',{width:w*.35,height:h*.65,depth:d*.45},scene);court.position.set(x+w*.42,7+h*.32,z+d*.35);court.material=concrete;}
+ if(style===4){let cyl=B.MeshBuilder.CreateCylinder('rounded corner volume',{diameter:Math.min(w,d)*.7,height:h*.8,tessellation:16},scene);cyl.position.set(x-w*.35,7+h*.4,z-d*.35);cyl.material=glassDark;}
+ if(style===5){let cap=B.MeshBuilder.CreateBox('wide roof canopy',{width:w*1.2,height:1.4,depth:d*1.2},scene);cap.position.set(x,7+h+.7,z);cap.material=terracotta;}
+ if(style===6){let upper=B.MeshBuilder.CreateBox('slim offset upper block',{width:w*.5,height:h*.45,depth:d*.55},scene);upper.position.set(x+w*.18,7+h*.72,z-d*.12);upper.material=glassDark;}
+ if(seedIndex%3===0){let podium=B.MeshBuilder.CreateBox('distinct podium frontage',{width:w*1.22,height:3,depth:d*1.18},scene);podium.position.set(x,8.5,z);podium.material=concrete;}
+}
+function denseDistrict(cx,cz,rows,cols,spacing){
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const x=cx+(c-(cols-1)/2)*spacing+(rnd()-.5)*3;
+  const z=cz+(r-(rows-1)/2)*spacing+(rnd()-.5)*3;
+  bespokeBuilding(x,z,r*cols+c+Math.round(rnd()*11));
+ }
+}
+denseDistrict(-285,-65,11,10,19);
+denseDistrict(285,220,9,10,19);
+denseDistrict(-275,225,8,9,20);
+denseDistrict(280,-210,8,9,20);
+denseDistrict(-110,-255,5,9,21);
+denseDistrict(105,255,5,9,21);
+
+/* Business Bay waterfront landmark ensemble and sculptural towers. */
+for(let i=0;i<16;i++){
+ const a=i/16*Math.PI*2,rx=76,rz=52,x=45+Math.cos(a)*rx,z=5+Math.sin(a)*rz;
+ const h=58+rnd()*105,w=13+rnd()*10,d=13+rnd()*10;
+ const tower=B.MeshBuilder.CreateCylinder('sculpted waterfront tower '+i,{diameter:w,height:h,tessellation: i%3===0?20:8},scene);
+ tower.position.set(x,7+h/2,z);tower.scaling.z=d/w;tower.material=i%2?glass:glassDark;
+ if(i%2===0){const crown=B.MeshBuilder.CreateBox('tower crown feature '+i,{width:w*.7,height:8,depth:d*.7},scene);crown.position.set(x,7+h+4,z);crown.material=white;}
+}
+
 camera.setTarget(new B.Vector3(0,8,0));engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());loading.style.display='none';
 })();
 </script></body></html>
