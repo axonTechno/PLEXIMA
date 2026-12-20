@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#dfe8ef">
+  <title>DUBAI HERO 2 — City Blockout</title>
+  <style>
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#dfe8ef;font-family:Arial,sans-serif}
+    #renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+    #hud{position:fixed;left:16px;top:16px;color:#17232d;pointer-events:none}
+    #hud strong{display:block;font-size:14px;letter-spacing:2px}
+    #hud span{display:block;margin-top:5px;font-size:11px;opacity:.72;letter-spacing:1px}
+    #help{position:fixed;right:14px;bottom:14px;padding:9px 12px;border-radius:10px;background:#ffffffd9;color:#243746;font-size:11px;line-height:1.6;pointer-events:none}
+    #loading{position:fixed;inset:0;display:grid;place-items:center;background:#dfe8ef;color:#243746;font-size:13px;letter-spacing:2px}
+    @media(max-width:600px){#hud{left:11px;top:11px}#help{font-size:10px;right:8px;bottom:8px}}
+  </style>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+  <div id="hud"><strong>DUBAI HERO 2</strong><span>COASTAL CITY · BLOCKOUT 01</span></div>
+  <div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div>
+  <div id="loading">BUILDING CITY MAP…</div>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script>
+  (() => {
+    const canvas = document.getElementById("renderCanvas");
+    const loading = document.getElementById("loading");
+    if (!window.BABYLON) { loading.textContent = "Babylon.js could not load. Check your internet connection."; return; }
+    const B = BABYLON;
+    const engine = new B.Engine(canvas, true, { preserveDrawingBuffer:false, stencil:true, adaptToDeviceRatio:true });
+    const scene = new B.Scene(engine);
+    scene.clearColor = new B.Color4(0.86,0.91,0.95,1);
+    scene.ambientColor = new B.Color3(.72,.72,.72);
+
+    const camera = new B.ArcRotateCamera("cityCamera", -Math.PI/2.35, 1.05, 270, new B.Vector3(0,0,0), scene);
+    camera.lowerRadiusLimit = 85; camera.upperRadiusLimit = 440;
+    camera.lowerBetaLimit = .28; camera.upperBetaLimit = 1.48;
+    camera.wheelPrecision = 32; camera.panningSensibility = 85;
+    camera.attachControl(canvas,true);
+
+    const hemi = new B.HemisphericLight("skyLight", new B.Vector3(0,1,0), scene);
+    hemi.intensity = .88;
+    const sun = new B.DirectionalLight("sun", new B.Vector3(-.55,-1,.35), scene);
+    sun.position = new B.Vector3(100,180,-100); sun.intensity = 1.05;
+
+    function mat(name,color,rough=.9){
+      const m = new B.StandardMaterial(name,scene); m.diffuseColor = B.Color3.FromHexString(color);
+      m.specularColor = new B.Color3(.12,.12,.12); m.specularPower = 32; return m;
+    }
+    const seaMat = mat("deep sea","#4d9dbb");
+    seaMat.diffuseColor = new B.Color3(.18,.48,.62); seaMat.specularColor = new B.Color3(.3,.4,.45);
+    const landMat = mat("warm white island","#e8e9e5");
+    const roadMat = mat("dark asphalt","#424b52");
+    const lineMat = mat("road markings","#f4f1e8");
+    const plotMat = mat("white architecture","#f7f7f4");
+    const parkMat = mat("park green","#a8c4a1");
+    const sandMat = mat("coast sand","#d9d0bd");
+    const bridgeMat = mat("bridge concrete","#c9ced0");
+
+    // Wide ocean plane surrounds the entire playable island.
+    const sea = B.MeshBuilder.CreateGround("surrounding sea",{width:1100,height:1100,subdivisions:2},scene);
+    sea.position.y=-1.3; sea.material=seaMat;
+
+    // Large rounded-square island base with a stepped coastal edge.
+    const island = B.MeshBuilder.CreateBox("main island",{width:390,height:5,depth:330},scene);
+    island.position.y=1.2; island.material=landMat;
+    const coast = B.MeshBuilder.CreateBox("coastal rim",{width:398,height:2.2,depth:338},scene);
+    coast.position.y=-.9; coast.material=sandMat;
+    const innerCoast = B.MeshBuilder.CreateBox("island upper surface",{width:390,height:1.2,depth:330},scene);
+    innerCoast.position.y=3.3; innerCoast.material=landMat;
+
+    // Main perimeter boulevard.
+    function road(name,x,z,w,d,rotation=0){
+      const r=B.MeshBuilder.CreateBox(name,{width:w,height:.22,depth:d},scene);
+      r.position.set(x,4.05,z); r.rotation.y=rotation; r.material=roadMat; return r;
+    }
+    road("north coastal boulevard",0,-142,350,13);
+    road("south coastal boulevard",0,142,350,13);
+    road("west coastal boulevard",-172,0,13,275);
+    road("east coastal boulevard",172,0,13,275);
+
+    // City avenues and connecting streets.
+    [-112,-58,0,58,112].forEach(x=>road("north south avenue",x,0,8,260));
+    [-105,-52,0,52,105].forEach(z=>road("east west avenue",0,z,330,8));
+
+    // Simple road edge/center dashes, intentionally restrained at blockout stage.
+    function dash(x,z,w,d){const m=B.MeshBuilder.CreateBox("lane dash",{width:w,height:.08,depth:d},scene);m.position.set(x,4.2,z);m.material=lineMat;}
+    for(let x=-155;x<=155;x+=18){dash(x,0,5,.35);dash(x,52,5,.35);dash(x,-52,5,.35);}
+    for(let z=-125;z<=125;z+=18){dash(0,z,.35,5);dash(58,z,.35,5);dash(-58,z,.35,5);}
+
+    // Bridge links extend from the island into the sea.
+    const bridge1=road("western sea bridge",-224,0,105,14,0); bridge1.position.y=3.5; bridge1.material=bridgeMat;
+    const bridge2=road("eastern sea bridge",224,0,105,14,0); bridge2.position.y=3.5; bridge2.material=bridgeMat;
+
+    // Parks in selected blocks.
+    [[-85,-78],[85,-78],[-85,78],[85,78],[-135,0],[135,0]].forEach(([x,z],i)=>{
+      const p=B.MeshBuilder.CreateBox("green park "+i,{width:27,height:.5,depth:24},scene);
+      p.position.set(x,4.0,z); p.material=parkMat;
+    });
+
+    // White architectural massing blocks. The center landmark plot is tallest.
+    const districts = [
+      {x:-135,z:-105,n:7},{x:-80,z:-105,n:9},{x:35,z:-105,n:10},{x:90,z:-105,n:8},{x:135,z:-45,n:8},
+      {x:-135,z:55,n:7},{x:-80,z:105,n:8},{x:35,z:105,n:9},{x:90,z:55,n:8},{x:135,z:105,n:7},
+      {x:-135,z:-45,n:6},{x:-80,z:55,n:7},{x:35,z:55,n:8},{x:90,z:-45,n:8}
+    ];
+    let seed=23; const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+    districts.forEach((district,di)=>{
+      for(let i=0;i<district.n;i++){
+        const row=Math.floor(i/3), col=i%3;
+        const w=8+rand()*7, d=8+rand()*7, h=10+rand()*36;
+        const b=B.MeshBuilder.CreateBox("white city block",{width:w,height:h,depth:d},scene);
+        b.position.set(district.x+(col-1)*15+(rand()-.5)*3,4.35+h/2,district.z+(row-1)*17+(rand()-.5)*3);
+        b.material=plotMat;
+      }
+    });
+
+    // Landmark reservation: tall central tower placeholder for Burj Khalifa.
+    const podium=B.MeshBuilder.CreateBox("central landmark podium",{width:28,height:2,depth:28},scene);
+    podium.position.set(0,5.1,0); podium.material=bridgeMat;
+    const towerLevels=[{w:12,d:12,h:32,y:22},{w:9,d:9,h:28,y:52},{w:6,d:6,h:25,y:78},{w:3.5,d:3.5,h:22,y:101}];
+    towerLevels.forEach((v,i)=>{
+      const t=B.MeshBuilder.CreateBox("Burj Khalifa massing level "+i,{width:v.w,height:v.h,depth:v.d},scene);
+      t.position.set(0,4+v.y,0); t.material=plotMat;
+    });
+
+    // Coastal promenade edge.
+    const promenade=B.MeshBuilder.CreateBox("coastal promenade",{width:380,height:.5,depth:5},scene);
+    promenade.position.set(0,4.0,-157); promenade.material=bridgeMat;
+    const promenade2=promenade.clone("south promenade"); promenade2.position.z=157;
+
+    // Camera starts high enough to show the complete island.
+    camera.setTarget(new B.Vector3(0,0,0));
+    engine.runRenderLoop(()=>scene.render());
+    window.addEventListener("resize",()=>engine.resize());
+    loading.style.display="none";
+  })();
+  </script>
+</body>
+</html>
