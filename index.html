@@ -47,7 +47,7 @@ function roadDash(name,x,z,rot){const d=B.MeshBuilder.CreateBox(name,{width:5,he
 const cityZ=-5900;
 // The hand-drawn winding access road links the coast to the circular park/city.
 const access=[new B.Vector3(0,0,-8200),new B.Vector3(-80,0,-7900),new B.Vector3(-40,0,-7550),new B.Vector3(130,0,-7200),new B.Vector3(330,0,-6850),new B.Vector3(390,0,-6500),new B.Vector3(240,0,-6200),new B.Vector3(0,0,-5900)];roadPath('wide curved grand approach road',access,150);
-for(let i=0;i<7;i++){const p=access[i+1];roadDash('approach lane dash '+i,p.x,p.z,Math.atan2(access[i+2].x-access[i].x,access[i+2].z-access[i].z))}
+for(let i=0;i<6;i++){const p=access[i+1];roadDash('approach lane dash '+i,p.x,p.z,Math.atan2(access[i+2].x-access[i].x,access[i+2].z-access[i].z))}
 ringRoad('outer circular boulevard',0,cityZ,1900,118);ringRoad('inner circular boulevard',0,cityZ,1320,92);
 // Park is a clean circular green centre inside the ring roads.
 const park=B.MeshBuilder.CreateCylinder('large circular central park',{diameter:1880,height:12,tessellation:128},scene);park.position.set(0,2,cityZ);park.material=parkGrass;
