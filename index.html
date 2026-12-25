@@ -17,7 +17,7 @@
 </head>
 <body>
 <canvas id="renderCanvas"></canvas>
-<div id="hud"><strong>PLEXIMA</strong><span>GIANT ISLAND BLOCKOUT · CITY NOT BUILT YET</span></div>
+<div id="hud"><strong>PLEXIMA</strong><span>GIANT ISLAND · CENTRAL BLUE-GLASS SUPERTALL</span></div>
 <div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div>
 <div id="loading">GENERATING GIANT ISLAND…</div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
@@ -63,6 +63,67 @@ const outer=[],inner=[];
 for(let i=0;i<=N;i++){const p=points[i%N],scale=1.012;outer.push(new B.Vector3(p.x*scale,-3,p.z*scale));inner.push(new B.Vector3(p.x*.996,-3,p.z*.996));}
 const beach=B.MeshBuilder.CreateRibbon('continuous sandy shoreline',{pathArray:[outer,inner],sideOrientation:B.Mesh.DOUBLESIDE},scene);beach.material=coastMat;
 const edge=B.MeshBuilder.CreateRibbon('outer wet coastline',{pathArray:[points.map(p=>new B.Vector3(p.x*1.014,-7,p.z*1.014)),points.map(p=>new B.Vector3(p.x*1.008,-7,p.z*1.008))],sideOrientation:B.Mesh.DOUBLESIDE},scene);edge.material=seaMat;
+
+// CENTRAL SUPERTALL BLUE-GLASS LANDMARK
+// Placed at the exact centre of the island (0, 0, 0).
+const plazaMat=mat('tower plaza stone','#c5d0d2');
+const podiumMat=mat('podium blue glass','#397f9e');
+const glassMat=new B.StandardMaterial('deep sapphire curtain wall',scene);
+glassMat.diffuseColor=new B.Color3(.055,.31,.57);
+glassMat.emissiveColor=new B.Color3(.012,.075,.16);
+glassMat.specularColor=new B.Color3(.9,.96,1);
+glassMat.specularPower=128;
+glassMat.alpha=.91;
+const brightGlass=new B.StandardMaterial('blue reflective glass highlights',scene);
+brightGlass.diffuseColor=new B.Color3(.19,.62,.86);
+brightGlass.emissiveColor=new B.Color3(.025,.11,.19);
+brightGlass.specularColor=new B.Color3(1,1,1);
+brightGlass.specularPower=160;
+const metalMat=mat('tower silver structural trim','#b7d0df');
+function towerBox(name,w,h,d,y,material,x=0,z=0){
+ const m=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
+ m.position.set(x,y+h/2,z);m.material=material;return m;
+}
+towerBox('central arrival plaza',330,3,330,1,plazaMat);
+towerBox('grand podium lower level',250,48,250,3,podiumMat);
+towerBox('grand podium upper level',205,38,205,51,glassMat);
+towerBox('podium roof terrace',175,5,175,89,plazaMat);
+// Tall, gently tapering stacked curtain-wall shaft.
+const tiers=[
+ {w:154,d:154,h:120,y:94},
+ {w:142,d:142,h:125,y:214},
+ {w:128,d:128,h:125,y:339},
+ {w:113,d:113,h:125,y:464},
+ {w:98,d:98,h:125,y:589},
+ {w:82,d:82,h:125,y:714},
+ {w:65,d:65,h:105,y:839}
+];
+for(let i=0;i<tiers.length;i++){
+ const t=tiers[i];
+ towerBox('supertall blue glass tier '+i,t.w,t.h,t.d,t.y,glassMat);
+ // Fine silver corner lines emphasize the full height and taper.
+ const fin=5;
+ for(const sx of [-1,1]) for(const sz of [-1,1]){
+  towerBox('silver vertical corner mullion '+i,fin,t.h+1,fin,t.y,metalMat,sx*(t.w/2-2.5),sz*(t.d/2-2.5));
+ }
+ // Narrow reflective strips on each face create a glass curtain-wall rhythm.
+ const strip=3.2;
+ for(let k=-2;k<=2;k++){
+  const offset=k*t.w*.145;
+  towerBox('front reflective glass strip '+i,strip,t.h-4,1.2,t.y+2,brightGlass,offset,-t.d/2-0.8);
+  towerBox('rear reflective glass strip '+i,strip,t.h-4,1.2,t.y+2,brightGlass,offset,t.d/2+0.8);
+  towerBox('left reflective glass strip '+i,1.2,t.h-4,strip,t.y+2,brightGlass,-t.w/2-0.8,offset);
+  towerBox('right reflective glass strip '+i,1.2,t.h-4,strip,t.y+2,brightGlass,t.w/2+0.8,offset);
+ }
+}
+// Crown and needle-like spire make it the unmistakable tallest structure.
+towerBox('illuminated crown',54,38,54,944,brightGlass);
+const spireMat=mat('silver spire','#dcecf5');
+const spire=B.MeshBuilder.CreateCylinder('very tall central spire',{height:210,diameterTop:1.5,diameterBottom:9,tessellation:12},scene);
+spire.position.set(0,1087,0);spire.material=spireMat;
+const beacon=B.MeshBuilder.CreateSphere('spire beacon',{diameter:9,segments:12},scene);
+beacon.position.set(0,1193,0);beacon.material=brightGlass;
+
 camera.setTarget(new B.Vector3(0,0,0));
 engine.runRenderLoop(()=>scene.render());
 window.addEventListener('resize',()=>engine.resize());
