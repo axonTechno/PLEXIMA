@@ -19,9 +19,9 @@ const hemi=new B.HemisphericLight('skyLight',new B.Vector3(0,1,0),scene);hemi.in
 function material(n,c){const m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.18,.2,.22);m.specularPower=48;return m;}
 const seaMat=material('turquoise sea','#4b9eb8'),landMat=material('island stone','#d9d7cb'),sandMat=material('beach sand','#e8d8b8'),roadMat=material('charcoal asphalt','#343d45'),markMat=material('road markings','#f5f0df'),parkMat=material('park turf','#83b58a'),park2=material('garden turf','#a5c98f'),waterMat=material('lake water','#54b7cf'),white=material('ivory architecture','#e9e8e2'),glass=material('blue glass towers','#86b8c8'),glassDark=material('deep glass','#547d91'),concrete=material('warm concrete','#bfc4c1'),trackMat=material('stadium track','#bd806a');
 const sea=B.MeshBuilder.CreateGround('open surrounding sea',{width:1900,height:1700,subdivisions:2},scene);sea.position.y=-4;sea.material=seaMat;
-const island=B.MeshBuilder.CreateBox('grand island landmass',{width:760,height:9,depth:650},scene);island.position.y=0;island.material=landMat;
-const beach=B.MeshBuilder.CreateBox('continuous coastal sand rim',{width:770,height:3,depth:660},scene);beach.position.y=-5;beach.material=sandMat;
-const ground=B.MeshBuilder.CreateBox('city surface',{width:758,height:1.4,depth:648},scene);ground.position.y=5;ground.material=landMat;
+const island=B.MeshBuilder.CreateCylinder('grand oval island landmass',{diameter:2,height:9,tessellation:128},scene);island.scaling.set(382,1,326);island.position.y=0;island.material=landMat;
+const beach=B.MeshBuilder.CreateCylinder('continuous coastal sand rim',{diameter:2,height:3,tessellation:128},scene);beach.scaling.set(388,1,332);beach.position.y=-5;beach.material=sandMat;
+const ground=B.MeshBuilder.CreateCylinder('city surface',{diameter:2,height:1.4,tessellation:128},scene);ground.scaling.set(379,1,323);ground.position.y=5;ground.material=landMat;
 function ribbon(name,pts,width,y,mat,closed=false){let left=[],right=[];for(let i=0;i<pts.length;i++){let p=pts[i],a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];if(!closed){a=pts[Math.max(0,i-1)];b=pts[Math.min(pts.length-1,i+1)];}let dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;left.push(new B.Vector3(p.x+nx*width/2,y,p.z+nz*width/2));right.push(new B.Vector3(p.x-nx*width/2,y,p.z-nz*width/2));}let mesh=B.MeshBuilder.CreateRibbon(name,{pathArray:[left,right],closePath:closed,closeArray:false,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=mat;return mesh;}
 function ellipse(cx,cz,rx,rz,count=150,rotation=0){let a=[];for(let i=0;i<count;i++){let t=i/count*Math.PI*2,x=Math.cos(t)*rx,z=Math.sin(t)*rz;a.push({x:cx+x*Math.cos(rotation)-z*Math.sin(rotation),z:cz+x*Math.sin(rotation)+z*Math.cos(rotation)});}return a;}
 function loopRoad(name,cx,cz,rx,rz,w,rot=0){let p=ellipse(cx,cz,rx,rz,180,rot);ribbon(name,p,w,6.1,roadMat,true);return p;}
@@ -97,6 +97,26 @@ for(let i=0;i<16;i++){
  tower.position.set(x,7+h/2,z);tower.scaling.z=d/w;tower.material=i%2?glass:glassDark;
  if(i%2===0){const crown=B.MeshBuilder.CreateBox('tower crown feature '+i,{width:w*.7,height:8,depth:d*.7},scene);crown.position.set(x,7+h+4,z);crown.material=white;}
 }
+
+
+/* PLEXIMA city-detail pass: lane paint, traffic, palms and street furniture. */
+const lanePaint=material('bright road lane paint','#f6f0df');
+function laneDetails(path){
+ for(let i=4;i<path.length-4;i+=9){const p=path[i],a=path[i-1],b=path[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
+  for(const side of [-1,1]){const m=B.MeshBuilder.CreateBox('broken lane marking',{width:3.8,height:.13,depth:.38},scene);m.position.set(p.x+nx*side*3,6.78,p.z+nz*side*3);m.rotation.y=Math.atan2(dx,dz);m.material=lanePaint;}
+ }
+}
+spokes.forEach(laneDetails);
+const lampMat=material('streetlight metal','#697d84'),lampGlow=material('warm LED','#fff0c9');
+function streetLamp(x,z){const pole=B.MeshBuilder.CreateCylinder('streetlamp pole',{diameter:.42,height:8,tessellation:8},scene);pole.position.set(x,10,z);pole.material=lampMat;const arm=B.MeshBuilder.CreateBox('streetlamp arm',{width:3,height:.25,depth:.25},scene);arm.position.set(x+1.2,14,z);arm.material=lampMat;const head=B.MeshBuilder.CreateBox('LED lamp head',{width:1.2,height:.3,depth:.8},scene);head.position.set(x+2.3,14,z);head.material=lampGlow;}
+for(let i=0;i<32;i++){const a=i/32*Math.PI*2;streetLamp(Math.cos(a)*300,Math.sin(a)*250);}
+function palmTree(x,z,s=1){const stem=B.MeshBuilder.CreateCylinder('palm trunk',{diameter:.7*s,height:7*s,tessellation:8},scene);stem.position.set(x,10+3.5*s,z);stem.material=trunkMat;for(let j=0;j<7;j++){const a=j/7*Math.PI*2;const leaf=B.MeshBuilder.CreateBox('palm frond',{width:1*s,height:.3*s,depth:6*s},scene);leaf.position.set(x+Math.cos(a)*2*s,14+5*s,z+Math.sin(a)*2*s);leaf.rotation.y=-a;leaf.rotation.x=-.2;leaf.material=leafMat;}}
+for(let i=0;i<64;i++){const a=i/64*Math.PI*2;palmTree(Math.cos(a)*360,Math.sin(a)*300,.72+(i%3)*.12);}
+const trafficPaint=['#f5f1e8','#d5a54f','#3981a4','#c97562','#aebfc3','#2e4354'].map((c,i)=>material('vehicle paint '+i,c));
+function cityCar(x,z,angle,i){const g=new B.TransformNode('parked city car '+i,scene);const body=B.MeshBuilder.CreateBox('car body',{width:4.2,height:1.35,depth:7.8},scene);body.parent=g;body.position.y=1;body.material=trafficPaint[i%trafficPaint.length];const cabin=B.MeshBuilder.CreateBox('car cabin',{width:3.45,height:1.2,depth:3.7},scene);cabin.parent=g;cabin.position.set(0,2.1,-.3);cabin.material=glassDark;for(const sx of [-1,1])for(const sz of [-1,1]){const wh=B.MeshBuilder.CreateCylinder('car wheel',{diameter:1.35,height:.45,tessellation:12},scene);wh.parent=g;wh.rotation.z=Math.PI/2;wh.position.set(sx*2.12,.65,sz*2.5);wh.material=roadMat;}g.position.set(x,6.8,z);g.rotation.y=angle;}
+for(let i=0;i<16;i++){const p=spokes[i%spokes.length],idx=Math.floor((i+1)*p.length/18),pt=p[idx],a=p[Math.max(0,idx-1)],b=p[Math.min(p.length-1,idx+1)];cityCar(pt.x+(i%2?3:-3),pt.z,Math.atan2(b.x-a.x,b.z-a.z),i);}
+const accentCoral=material('coastal coral architecture','#df9273'),accentGold=material('coastal gold architecture','#d9b66e');
+for(let i=0;i<8;i++){const x=-330+i*94,z=285;const p=B.MeshBuilder.CreateBox('coastal pavilion '+i,{width:25,height:12+(i%3)*3,depth:17},scene);p.position.set(x,13,z);p.material=i%2?accentCoral:accentGold;const roof=B.MeshBuilder.CreateBox('pavilion roof '+i,{width:28,height:1.2,depth:20},scene);roof.position.set(x,20+(i%3)*3,z);roof.material=white;}
 
 camera.setTarget(new B.Vector3(0,8,0));engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());loading.style.display='none';
 })();
