@@ -27,6 +27,7 @@ window.addEventListener('error',function(e){
  if(l){l.style.display='grid';l.innerHTML='GAME ERROR<br><small style="font-size:11px;letter-spacing:0">'+String(e.message||'Unable to start 3D scene')+'</small>';}
 });
 
+window.addEventListener('babylon-ready',function(){
 (()=>{const canvas=document.getElementById('renderCanvas'),loading=document.getElementById('loading');if(!window.BABYLON){loading.textContent='Connect once to load the 3D engine.';return}
 const B=BABYLON,engine=new B.Engine(canvas,true,{stencil:true,adaptToDeviceRatio:true}),scene=new B.Scene(engine);scene.clearColor=new B.Color4(.22,.53,.65,1);
 const camera=new B.ArcRotateCamera('world camera',-Math.PI/2.2,1.08,15500,new B.Vector3(0,0,0),scene);camera.lowerRadiusLimit=900;camera.upperRadiusLimit=34000;camera.lowerBetaLimit=.12;camera.upperBetaLimit=1.53;camera.wheelPrecision=9;camera.panningSensibility=90;camera.attachControl(canvas,true);
@@ -77,4 +78,5 @@ const trunk=mat('palm trunks','#806348'),leaf=mat('palm leaves','#3c7951');funct
 for(let i=0;i<36;i++){const a=i/36*Math.PI*2;tree(i,Math.cos(a)*820,cityZ+Math.sin(a)*820,.75+rnd()*.45)}
 // Keep the huge central and southern land areas intentionally undeveloped for future map design.
 camera.setTarget(new B.Vector3(0,0,-2500));engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());loading.style.display='none';
-})();</script></body></html>
+})()
+},{once:true});;</script></body></html>
