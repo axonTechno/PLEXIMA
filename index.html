@@ -29,7 +29,7 @@ window.addEventListener('error',function(e){
 
 window.addEventListener('babylon-ready',function(){
 (()=>{const canvas=document.getElementById('renderCanvas'),loading=document.getElementById('loading');if(!window.BABYLON){loading.textContent='Connect once to load the 3D engine.';return}
-const B=BABYLON,engine=new B.Engine(canvas,true,{stencil:true,adaptToDeviceRatio:true}),scene=new B.Scene(engine);scene.clearColor=new B.Color4(.22,.53,.65,1);
+const B=BABYLON,engine=new B.Engine(canvas,true,{stencil:true,adaptToDeviceRatio:false,preserveDrawingBuffer:false}),scene=new B.Scene(engine);engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));scene.clearColor=new B.Color4(.22,.53,.65,1);
 const camera=new B.ArcRotateCamera('world camera',-Math.PI/2.2,1.08,15500,new B.Vector3(0,0,0),scene);camera.lowerRadiusLimit=900;camera.upperRadiusLimit=34000;camera.lowerBetaLimit=.12;camera.upperBetaLimit=1.53;camera.wheelPrecision=9;camera.panningSensibility=90;camera.attachControl(canvas,true);
 const hemi=new B.HemisphericLight('soft sky',new B.Vector3(0,1,0),scene);hemi.intensity=.92;const sun=new B.DirectionalLight('sun',new B.Vector3(-.45,-1,.32),scene);sun.position.set(9000,13000,-7000);sun.intensity=1.12;
 function mat(n,c,s=.16){const m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(s,s,s);return m}
@@ -68,14 +68,14 @@ const beacon=B.MeshBuilder.CreateSphere('spire beacon',{diameter:13,segments:16}
 let seed=721;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const midMats=['#879ba5','#a5b2b4','#6f8794','#c0b9a7','#708d9b'].map((c,i)=>mat('midrise facade '+i,c,.42));
 function midBuilding(i,x,z){const w=90+rnd()*110,d=90+rnd()*120,h=130+rnd()*310,m=midMats[Math.floor(rnd()*midMats.length)];box('unique midrise '+i,w,h,d,x,4,z,m);box('midrise roof cap '+i,w*.78,9,d*.78,x,h+4,z,steel);for(let f=-1;f<=1;f++){const win=box('vertical blue window band '+i+' '+f,5,h*.82,1.4,x+f*w*.25,h*.09,z-d/2-.8,glassLight)}}
-for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=1530+(i%3)*105;midBuilding(i,Math.cos(a)*r,cityZ+Math.sin(a)*r)}
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=1530+(i%3)*105;midBuilding(i,Math.cos(a)*r,cityZ+Math.sin(a)*r)}
 // Small/medium homes in two low-density neighbourhood clusters, leaving the giant island mostly empty.
 const homeMat=mat('warm modern home plaster','#d7d2c4',.24),roofMat=mat('dark home roof','#56636a',.22);
 function home(i,x,z){const w=54+rnd()*35,d=48+rnd()*30,h=28+rnd()*18;box('individual modern home '+i,w,h,d,x,4,z,homeMat);const r=B.MeshBuilder.CreateCylinder('pitched-roof inspired clean roof '+i,{diameterTop:0,diameterBottom:Math.max(w,d)*.9,height:16,tessellation:4},scene);r.rotation.y=Math.PI/4;r.position.set(x,h+12,z);r.material=roofMat;box('home blue window '+i,Math.max(8,w*.22),h*.48,1.5,x,8,z-d/2-.9,glassLight)}
-for(let cluster=0;cluster<2;cluster++){const cx=cluster===0?-2900:3000,cz=cluster===0?-4000:-3000;for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=500+(i%3)*95;home(cluster*18+i,cx+Math.cos(a)*r,cz+Math.sin(a)*r)}}
+for(let cluster=0;cluster<2;cluster++){const cx=cluster===0?-2900:3000,cz=cluster===0?-4000:-3000;for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=500+(i%3)*95;home(cluster*8+i,cx+Math.cos(a)*r,cz+Math.sin(a)*r)}}
 // Sparse palms and park trees, using varied positions rather than copy-pasted buildings.
 const trunk=mat('palm trunks','#806348'),leaf=mat('palm leaves','#3c7951');function tree(i,x,z,scale=1){const t=B.MeshBuilder.CreateCylinder('palm trunk '+i,{height:95*scale,diameterTop:10*scale,diameterBottom:17*scale,tessellation:8},scene);t.position.set(x,48*scale,z);t.material=trunk;for(let k=0;k<6;k++){const a=k*Math.PI/3,fr=B.MeshBuilder.CreateCylinder('palm frond '+i+' '+k,{height:95*scale,diameterTop:2,diameterBottom:13*scale,tessellation:6},scene);fr.position.set(x+Math.cos(a)*32*scale,92*scale,z+Math.sin(a)*32*scale);fr.rotation.z=-.55;fr.rotation.y=-a;fr.material=leaf}}
-for(let i=0;i<36;i++){const a=i/36*Math.PI*2;tree(i,Math.cos(a)*820,cityZ+Math.sin(a)*820,.75+rnd()*.45)}
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;tree(i,Math.cos(a)*820,cityZ+Math.sin(a)*820,.75+rnd()*.45)}
 // Keep the huge central and southern land areas intentionally undeveloped for future map design.
 camera.setTarget(new B.Vector3(0,0,-2500));engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());loading.style.display='none';
 })()
