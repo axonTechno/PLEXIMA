@@ -3,7 +3,30 @@
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#287d9b;font-family:Arial,sans-serif}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}#hud{position:fixed;left:18px;top:16px;color:#fff;text-shadow:0 2px 9px #123b50;pointer-events:none}#hud strong{display:block;font-size:15px;letter-spacing:3px}#hud span{display:block;margin-top:6px;font-size:10px;letter-spacing:1.4px}#help{position:fixed;right:14px;bottom:14px;padding:9px 12px;border-radius:10px;background:#ffffffdf;color:#243746;font-size:10px;line-height:1.6;pointer-events:none}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#287d9b;color:white;font-size:13px;letter-spacing:2px;z-index:3}@media(max-width:600px){#hud{left:11px;top:11px}#help{font-size:9px;right:8px;bottom:8px}}
 </style></head><body><canvas id="renderCanvas"></canvas><div id="hud"><strong>PLEXIMA</strong><span>MEGA ISLAND · NORTH PARK DISTRICT · BLUE-GLASS SUPERTALL</span></div><div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div><div id="loading">BUILDING PLEXIMA WORLD…</div>
-<script src="https://cdn.babylonjs.com/babylon.js"></script><script>
+<script>
+(function(){
+ const primary=document.createElement('script');
+ primary.src='https://cdn.babylonjs.com/babylon.js';
+ primary.onload=()=>window.dispatchEvent(new Event('babylon-ready'));
+ primary.onerror=()=>{
+  const backup=document.createElement('script');
+  backup.src='https://cdn.jsdelivr.net/npm/babylonjs@latest/babylon.js';
+  backup.onload=()=>window.dispatchEvent(new Event('babylon-ready'));
+  backup.onerror=()=>{
+   const l=document.getElementById('loading');
+   l.style.display='grid';
+   l.innerHTML='3D ENGINE DOWNLOAD FAILED<br><small style="font-size:11px;letter-spacing:0">Check internet connection and reload.</small>';
+  };
+  document.head.appendChild(backup);
+ };
+ document.head.appendChild(primary);
+})();
+</script><script>
+window.addEventListener('error',function(e){
+ const l=document.getElementById('loading');
+ if(l){l.style.display='grid';l.innerHTML='GAME ERROR<br><small style="font-size:11px;letter-spacing:0">'+String(e.message||'Unable to start 3D scene')+'</small>';}
+});
+
 (()=>{const canvas=document.getElementById('renderCanvas'),loading=document.getElementById('loading');if(!window.BABYLON){loading.textContent='Connect once to load the 3D engine.';return}
 const B=BABYLON,engine=new B.Engine(canvas,true,{stencil:true,adaptToDeviceRatio:true}),scene=new B.Scene(engine);scene.clearColor=new B.Color4(.22,.53,.65,1);
 const camera=new B.ArcRotateCamera('world camera',-Math.PI/2.2,1.08,15500,new B.Vector3(0,0,0),scene);camera.lowerRadiusLimit=900;camera.upperRadiusLimit=34000;camera.lowerBetaLimit=.12;camera.upperBetaLimit=1.53;camera.wheelPrecision=9;camera.panningSensibility=90;camera.attachControl(canvas,true);
