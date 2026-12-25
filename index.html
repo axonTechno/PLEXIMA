@@ -1,123 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#b9d5e2">
-<title>DUBAI HERO 2 — Grand City Masterplan</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#4b9eb8">
+<title>PLEXIMA — Island Map Blockout</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#b9d5e2;font-family:Arial,sans-serif}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}#hud{position:fixed;left:18px;top:16px;color:#17303d;pointer-events:none;text-shadow:0 1px 8px #fff8}#hud strong{display:block;font-size:14px;letter-spacing:2.5px}#hud span{display:block;margin-top:5px;font-size:10px;letter-spacing:1.5px}#help{position:fixed;right:14px;bottom:14px;padding:9px 12px;border-radius:10px;background:#ffffffd9;color:#243746;font-size:10px;line-height:1.6;pointer-events:none}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#dce9ed;color:#243746;font-size:13px;letter-spacing:2px;z-index:3}@media(max-width:600px){#hud{left:11px;top:11px}#help{font-size:9px;right:8px;bottom:8px}}
-</style></head><body>
-<canvas id="renderCanvas"></canvas><div id="hud"><strong>DUBAI HERO 2</strong><span>GRAND COASTAL METROPOLIS · MASTERPLAN 02</span></div><div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div><div id="loading">DESIGNING THE CITY…</div>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#4b9eb8;font-family:Arial,sans-serif}
+#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+#hud{position:fixed;left:18px;top:16px;color:#fff;text-shadow:0 2px 8px #17485c;pointer-events:none}
+#hud strong{display:block;font-size:15px;letter-spacing:3px}#hud span{display:block;margin-top:6px;font-size:10px;letter-spacing:1.5px}
+#help{position:fixed;right:14px;bottom:14px;padding:9px 12px;border-radius:10px;background:#ffffffdc;color:#243746;font-size:10px;line-height:1.6;pointer-events:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#4b9eb8;color:white;font-size:13px;letter-spacing:2px;z-index:3}
+@media(max-width:600px){#hud{left:11px;top:11px}#help{font-size:9px;right:8px;bottom:8px}}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<div id="hud"><strong>PLEXIMA</strong><span>GIANT ISLAND BLOCKOUT · CITY NOT BUILT YET</span></div>
+<div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div>
+<div id="loading">GENERATING GIANT ISLAND…</div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
 (()=> {
 const canvas=document.getElementById('renderCanvas'),loading=document.getElementById('loading');
-if(!window.BABYLON){loading.textContent='Babylon.js could not load. Check your internet connection.';return;}
+if(!window.BABYLON){loading.textContent='Babylon.js could not load. Connect once to load the game.';return;}
 const B=BABYLON,engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true});
-const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.70,.83,.89,1);scene.ambientColor=new B.Color3(.75,.75,.75);
-const camera=new B.ArcRotateCamera('masterplanCamera',-Math.PI/2.35,1.02,650,new B.Vector3(0,0,0),scene);camera.lowerRadiusLimit=115;camera.upperRadiusLimit=920;camera.lowerBetaLimit=.22;camera.upperBetaLimit=1.49;camera.wheelPrecision=28;camera.panningSensibility=95;camera.attachControl(canvas,true);
-const hemi=new B.HemisphericLight('skyLight',new B.Vector3(0,1,0),scene);hemi.intensity=.92;const sun=new B.DirectionalLight('sun',new B.Vector3(-.55,-1,.35),scene);sun.position=new B.Vector3(220,340,-220);sun.intensity=1.12;
-function material(n,c){const m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.18,.2,.22);m.specularPower=48;return m;}
-const seaMat=material('turquoise sea','#4b9eb8'),landMat=material('island stone','#d9d7cb'),sandMat=material('beach sand','#e8d8b8'),roadMat=material('charcoal asphalt','#343d45'),markMat=material('road markings','#f5f0df'),parkMat=material('park turf','#83b58a'),park2=material('garden turf','#a5c98f'),waterMat=material('lake water','#54b7cf'),white=material('ivory architecture','#e9e8e2'),glass=material('blue glass towers','#86b8c8'),glassDark=material('deep glass','#547d91'),concrete=material('warm concrete','#bfc4c1'),trackMat=material('stadium track','#bd806a');
-const sea=B.MeshBuilder.CreateGround('open surrounding sea',{width:1900,height:1700,subdivisions:2},scene);sea.position.y=-4;sea.material=seaMat;
-const island=B.MeshBuilder.CreateCylinder('grand oval island landmass',{diameter:2,height:9,tessellation:128},scene);island.scaling.set(382,1,326);island.position.y=0;island.material=landMat;
-const beach=B.MeshBuilder.CreateCylinder('continuous coastal sand rim',{diameter:2,height:3,tessellation:128},scene);beach.scaling.set(388,1,332);beach.position.y=-5;beach.material=sandMat;
-const ground=B.MeshBuilder.CreateCylinder('city surface',{diameter:2,height:1.4,tessellation:128},scene);ground.scaling.set(379,1,323);ground.position.y=5;ground.material=landMat;
-function ribbon(name,pts,width,y,mat,closed=false){let left=[],right=[];for(let i=0;i<pts.length;i++){let p=pts[i],a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];if(!closed){a=pts[Math.max(0,i-1)];b=pts[Math.min(pts.length-1,i+1)];}let dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;left.push(new B.Vector3(p.x+nx*width/2,y,p.z+nz*width/2));right.push(new B.Vector3(p.x-nx*width/2,y,p.z-nz*width/2));}let mesh=B.MeshBuilder.CreateRibbon(name,{pathArray:[left,right],closePath:closed,closeArray:false,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=mat;return mesh;}
-function ellipse(cx,cz,rx,rz,count=150,rotation=0){let a=[];for(let i=0;i<count;i++){let t=i/count*Math.PI*2,x=Math.cos(t)*rx,z=Math.sin(t)*rz;a.push({x:cx+x*Math.cos(rotation)-z*Math.sin(rotation),z:cz+x*Math.sin(rotation)+z*Math.cos(rotation)});}return a;}
-function loopRoad(name,cx,cz,rx,rz,w,rot=0){let p=ellipse(cx,cz,rx,rz,180,rot);ribbon(name,p,w,6.1,roadMat,true);return p;}
-loopRoad('grand outer express loop',0,0,322,270,17,-.10);loopRoad('metropolitan inner ring',0,0,235,190,13,.12);loopRoad('downtown boulevard loop',0,-10,132,112,12,-.18);loopRoad('central park circuit',-115,95,92,62,10,.20);loopRoad('marina crescent road',190,-120,94,65,10,-.25);loopRoad('garden district loop',-220,-155,78,60,9,.12);
-function bezier(p0,p1,p2,p3,n=90){let a=[];for(let i=0;i<=n;i++){let t=i/n,u=1-t;a.push({x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,z:u*u*u*p0.z+3*u*u*t*p1.z+3*u*t*t*p2.z+t*t*t*p3.z});}return a;}
-const spokes=[bezier({x:-345,z:-5},{x:-170,z:-40},{x:-100,z:-30},{x:0,z:0}),bezier({x:345,z:5},{x:170,z:45},{x:100,z:20},{x:0,z:0}),bezier({x:0,z:-295},{x:25,z:-170},{x:35,z:-100},{x:0,z:0}),bezier({x:0,z:295},{x:-20,z:170},{x:-25,z:100},{x:0,z:0}),bezier({x:-280,z:205},{x:-160,z:140},{x:-100,z:70},{x:0,z:0}),bezier({x:280,z:205},{x:155,z:145},{x:90,z:80},{x:0,z:0}),bezier({x:-275,z:-205},{x:-150,z:-145},{x:-85,z:-80},{x:0,z:0}),bezier({x:275,z:-205},{x:150,z:-145},{x:85,z:-80},{x:0,z:0})];spokes.forEach((p,i)=>ribbon('sweeping radial avenue '+i,p,12,6.2,roadMat));
-ribbon('north waterfront promenade',ellipse(0,-306,325,3,150),5,6.0,concrete,true);ribbon('south waterfront promenade',ellipse(0,306,325,3,150),5,6.0,concrete,true);
-ribbon('west ocean bridge',[{x:-375,z:-30},{x:-430,z:-30},{x:-510,z:-20},{x:-590,z:-5}],16,5.5,concrete);ribbon('east ocean bridge',[{x:375,z:40},{x:440,z:40},{x:515,z:25},{x:590,z:5}],16,5.5,concrete);
-function box(n,x,z,w,d,y,mat){let m=B.MeshBuilder.CreateBox(n,{width:w,height:.8,depth:d},scene);m.position.set(x,y,z);m.material=mat;return m;}
-function disc(n,x,z,rx,rz,y,mat){let m=B.MeshBuilder.CreateCylinder(n,{diameter:2,height:.9,tessellation:96},scene);m.scaling.x=rx;m.scaling.z=rz;m.position.set(x,y,z);m.material=mat;return m;}
-function park(n,x,z,w,d,mat=parkMat){box(n,x,z,w,d,5.9,mat);}
-park('Grand Central Botanical Park',-112,92,145,100,park2);park('Royal Garden Park',-225,-155,100,78);park('Waterfront family park',230,165,110,78,park2);park('Civic green park',130,-220,105,65);park('University green campus',-245,170,90,70,park2);park('Marina promenade gardens',220,-120,95,65,park2);
-disc('central botanical lake',-112,92,35,22,6.6,waterMat);disc('garden island',-112,92,12,7,7.2,park2);disc('east reflecting pool',-65,65,17,10,6.6,waterMat);disc('west reflecting pool',-160,118,15,9,6.6,waterMat);
-disc('grand athletics oval outer',130,165,43,29,6.5,trackMat);disc('grand athletics oval field',130,165,32,20,7.1,park2);box('football ground north',35,225,48,30,6.2,park2);box('football ground south',35,265,48,30,6.2,park2);for(let i=0;i<4;i++)box('tennis court '+i,205+i*20,235,14,25,6.3,park2);
-disc('marina lagoon',205,-120,58,34,6.5,waterMat);disc('marina island',205,-120,21,10,7.2,park2);disc('coastal lagoon west',-300,20,32,17,6.5,waterMat);disc('coastal lagoon east',300,35,30,18,6.5,waterMat);
-let seed=2026;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-function building(name,x,z,w,d,h,type='tower'){let base=box(name+' podium',x,z,w*1.18,d*1.18,6.6,concrete);base.scaling.y=1.4;let body;if(type==='round'){body=B.MeshBuilder.CreateCylinder(name+' tower',{diameter:w,height:h,tessellation:32},scene);body.scaling.z=d/w;}else body=B.MeshBuilder.CreateBox(name+' tower',{width:w,height:h,depth:d},scene);body.position.set(x,7+h/2,z);body.material=(rnd()>.48?glass:glassDark);if(h>75){let crown=B.MeshBuilder.CreateBox(name+' crown',{width:w*.72,height:Math.max(5,h*.075),depth:d*.72},scene);crown.position.set(x,7+h*.88,z);crown.material=white;}if(h>115){let sp=B.MeshBuilder.CreateCylinder(name+' spire',{diameter:Math.max(1,w*.09),height:h*.18,tessellation:12},scene);sp.position.set(x,7+h*1.08,z);sp.material=glassDark;}return body;}
-const core=[[-38,-48,28,25,105],[-78,-22,23,22,82],[38,-50,24,24,94],[72,-12,20,22,76],[-30,42,22,20,88],[45,48,26,22,115],[0,-85,20,20,72],[95,-65,18,20,68],[-100,38,19,18,66],[105,52,22,20,82]];core.forEach((v,i)=>building('Downtown signature tower '+i,...v));
-const levels=[{w:25,d:25,h:34,y:24},{w:19,d:19,h:30,y:55},{w:14,d:14,h:28,y:84},{w:9,d:9,h:25,y:110},{w:5,d:5,h:24,y:134}];levels.forEach((v,i)=>{let t=B.MeshBuilder.CreateBox('Grand landmark stepped tower '+i,{width:v.w,height:v.h,depth:v.d},scene);t.position.set(0,7+v.y,0);t.material=glass;});let sp=B.MeshBuilder.CreateCylinder('landmark needle spire',{diameter:2.2,height:52,tessellation:12},scene);sp.position.set(0,7+160+26,0);sp.material=glassDark;
-const districts=[{x:-225,z:-45,n:22},{x:225,z:80,n:22},{x:-230,z:235,n:18},{x:235,z:-230,n:18},{x:-65,z:-220,n:22},{x:65,z:220,n:20},{x:-320,z:-220,n:14},{x:320,z:210,n:14},{x:310,z:-90,n:14},{x:-320,z:90,n:14}];
-districts.forEach((q,di)=>{for(let i=0;i<q.n;i++){let a=(i%6)*22-55,b=Math.floor(i/6)*25-25,x=q.x+a+(rnd()-.5)*8,z=q.z+b+(rnd()-.5)*8,w=10+rnd()*11,d=10+rnd()*12,h=di<6?22+rnd()*75:12+rnd()*32;building('District '+di+' building '+i,x,z,w,d,h,rnd()>.84?'round':'tower');}});
-function villas(cx,cz,rows,cols){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let x=cx+(c-(cols-1)/2)*13,z=cz+(r-(rows-1)/2)*13;box('villa garden plot',x,z,10,10,6.1,park2);let v=box('modern white villa',x,z,6.8,6.8,8.5,white);v.scaling.y=3.2;box('villa roof',x,z,7.2,7.2,14.1,concrete);}}
-villas(-310,-135,5,6);villas(310,135,5,6);villas(-315,235,4,5);
-box('grand convention centre',-145,-215,75,48,8,white);box('museum district',150,-220,58,38,8,white);disc('civic plaza fountain',-145,-145,20,20,6.7,waterMat);disc('cultural plaza',150,-165,24,24,6.7,concrete);
-const trunkMat=material('tree trunks','#80634b'),leafMat=material('tree canopy','#4f8d62');function tree(x,z,s=1){let tr=B.MeshBuilder.CreateCylinder('street tree trunk',{diameter:1.1*s,height:5*s,tessellation:8},scene);tr.position.set(x,8.2+2.5*s,z);tr.material=trunkMat;let lf=B.MeshBuilder.CreateSphere('tree canopy',{diameter:7*s,segments:8},scene);lf.position.set(x,11+5*s,z);lf.material=leafMat;}
-for(let x=-300;x<=300;x+=18){tree(x,-300,.7);tree(x,300,.7);}for(let z=-260;z<=260;z+=18){tree(-350,z,.7);tree(350,z,.7);}for(let i=0;i<90;i++){let a=rnd()*Math.PI*2,r=18+Math.sqrt(rnd())*65;tree(-112+Math.cos(a)*r,92+Math.sin(a)*r,.55+rnd()*.35);}for(let i=0;i<38;i++){let a=rnd()*Math.PI*2,r=15+Math.sqrt(rnd())*45;tree(230+Math.cos(a)*r,165+Math.sin(a)*r,.6);}
-for(const [x,z,r] of [[-190,0,13],[190,0,13],[0,-245,12],[0,245,12]]){disc('landscaped roundabout island',x,z,r,r,6.8,park2);disc('roundabout fountain',x,z,r*.35,r*.35,7.5,waterMat);}
+const scene=new B.Scene(engine);
+scene.clearColor=new B.Color4(.20,.53,.66,1);
+scene.ambientColor=new B.Color3(.8,.8,.8);
+const camera=new B.ArcRotateCamera('islandCamera',-Math.PI/2.25,1.05,7600,new B.Vector3(0,0,0),scene);
+camera.lowerRadiusLimit=500;camera.upperRadiusLimit=15000;camera.lowerBetaLimit=.12;camera.upperBetaLimit=1.52;camera.wheelPrecision=12;camera.panningSensibility=85;camera.attachControl(canvas,true);
+const hemi=new B.HemisphericLight('skyLight',new B.Vector3(0,1,0),scene);hemi.intensity=.95;
+const sun=new B.DirectionalLight('sun',new B.Vector3(-.5,-1,.3),scene);sun.position=new B.Vector3(5000,8000,-4000);sun.intensity=1.05;
+function mat(name,color){const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);m.specularColor=new B.Color3(.12,.15,.16);return m;}
+const seaMat=mat('deep blue ocean','#287f9d');
+const landMat=mat('plain island ground','#9ca98b');
+const coastMat=mat('pale sandy shoreline','#d9c59d');
+const ocean=B.MeshBuilder.CreateGround('endless surrounding sea',{width:16000,height:14000,subdivisions:2},scene);
+ocean.position.y=-24;ocean.material=seaMat;
 
-/* Reference-led city expansion: winding canal, waterfront promenades and individually varied architecture. */
-const canalPath=bezier({x:-390,z:125},{x:-250,z:85},{x:-190,z:205},{x:-35,z:155},70)
- .concat(bezier({x:-35,z:155},{x:95,z:105},{x:125,z:45},{x:245,z:78},70).slice(1))
- .concat(bezier({x:245,z:78},{x:340,z:110},{x:390,z:65},{x:430,z:35},55).slice(1));
-ribbon('Grand Business Bay winding canal',canalPath,48,6.35,waterMat);
-ribbon('Canal north promenade',canalPath.map(p=>({x:p.x,z:p.z-27})),5,6.65,concrete);
-ribbon('Canal south promenade',canalPath.map(p=>({x:p.x,z:p.z+27})),5,6.65,concrete);
-for(let i=0;i<5;i++){const p=canalPath[Math.floor((i+1)*canalPath.length/6)];const bridge=B.MeshBuilder.CreateBox('signature canal bridge '+i,{width:24,height:2.4,depth:62},scene);bridge.position.set(p.x,8.3,p.z);bridge.rotation.y=(i%2?-.18:.12);bridge.material=concrete;}
-
-/* Unique low-rise and mid-rise buildings: different footprints, rooflines and facade massing. */
-const warmWhite=material('warm limestone facades','#e3dfd5'),terracotta=material('sandstone accents','#c69c76'),roofMat=material('roof details','#aab3b4');
-function bespokeBuilding(x,z,seedIndex){
- const w=8+rnd()*13,d=8+rnd()*13,h=9+rnd()*27;
- const style=seedIndex%7, pieces=[];
- const core=B.MeshBuilder.CreateBox('bespoke architecture main volume',{width:w,height:h,depth:d},scene);
- core.position.set(x,7+h/2,z);core.material=[white,warmWhite,glass,concrete][seedIndex%4];pieces.push(core);
- if(style===0){let wing=B.MeshBuilder.CreateBox('offset L wing',{width:w*.42,height:h*.72,depth:d*1.35},scene);wing.position.set(x+w*.34,7+h*.36,z);wing.material=warmWhite;}
- if(style===1){let roof=B.MeshBuilder.CreateCylinder('round architectural crown',{diameter:w*.8,height:3,tessellation:12},scene);roof.position.set(x,7+h+1.5,z);roof.scaling.z=d/w;roof.material=terracotta;}
- if(style===2){let tower=B.MeshBuilder.CreateBox('setback upper floor',{width:w*.62,height:h*.32,depth:d*.62},scene);tower.position.set(x-w*.08,7+h*.82,z);tower.material=glass;}
- if(style===3){let court=B.MeshBuilder.CreateBox('courtyard block wing',{width:w*.35,height:h*.65,depth:d*.45},scene);court.position.set(x+w*.42,7+h*.32,z+d*.35);court.material=concrete;}
- if(style===4){let cyl=B.MeshBuilder.CreateCylinder('rounded corner volume',{diameter:Math.min(w,d)*.7,height:h*.8,tessellation:16},scene);cyl.position.set(x-w*.35,7+h*.4,z-d*.35);cyl.material=glassDark;}
- if(style===5){let cap=B.MeshBuilder.CreateBox('wide roof canopy',{width:w*1.2,height:1.4,depth:d*1.2},scene);cap.position.set(x,7+h+.7,z);cap.material=terracotta;}
- if(style===6){let upper=B.MeshBuilder.CreateBox('slim offset upper block',{width:w*.5,height:h*.45,depth:d*.55},scene);upper.position.set(x+w*.18,7+h*.72,z-d*.12);upper.material=glassDark;}
- if(seedIndex%3===0){let podium=B.MeshBuilder.CreateBox('distinct podium frontage',{width:w*1.22,height:3,depth:d*1.18},scene);podium.position.set(x,8.5,z);podium.material=concrete;}
+// A smooth, irregular amoeba-like coastline. Its footprint is roughly 100x
+// the previous island area: the old island was about 764 x 646 units;
+// this landmass is about 7,600 x 6,400 units.
+const N=240,rx=3800,rz=3200,points=[];
+for(let i=0;i<N;i++){
+ const a=i/N*Math.PI*2;
+ const wobble=1+.105*Math.sin(3*a+.45)+.065*Math.sin(5*a-1.1)+.035*Math.cos(8*a+.3)+.018*Math.sin(11*a);
+ points.push(new B.Vector3(Math.cos(a)*rx*wobble,0,Math.sin(a)*rz*wobble));
 }
-function denseDistrict(cx,cz,rows,cols,spacing){
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-  const x=cx+(c-(cols-1)/2)*spacing+(rnd()-.5)*3;
-  const z=cz+(r-(rows-1)/2)*spacing+(rnd()-.5)*3;
-  bespokeBuilding(x,z,r*cols+c+Math.round(rnd()*11));
- }
+function fanMesh(name,ring,y,material){
+ const positions=[0,y,0],indices=[],uvs=[.5,.5];
+ for(const p of ring){positions.push(p.x,y,p.z);uvs.push(.5+p.x/(rx*2.4),.5+p.z/(rz*2.4));}
+ for(let i=0;i<ring.length;i++){const a=i+1,b=(i+1)%ring.length+1;indices.push(0,a,b);}
+ const mesh=new B.Mesh(name,scene),vd=new B.VertexData();
+ vd.positions=positions;vd.indices=indices;vd.uvs=uvs;vd.normals=[];
+ B.VertexData.ComputeNormals(positions,indices,vd.normals);vd.applyToMesh(mesh);mesh.material=material;return mesh;
 }
-denseDistrict(-285,-65,11,10,19);
-denseDistrict(285,220,9,10,19);
-denseDistrict(-275,225,8,9,20);
-denseDistrict(280,-210,8,9,20);
-denseDistrict(-110,-255,5,9,21);
-denseDistrict(105,255,5,9,21);
-
-/* Business Bay waterfront landmark ensemble and sculptural towers. */
-for(let i=0;i<16;i++){
- const a=i/16*Math.PI*2,rx=76,rz=52,x=45+Math.cos(a)*rx,z=5+Math.sin(a)*rz;
- const h=58+rnd()*105,w=13+rnd()*10,d=13+rnd()*10;
- const tower=B.MeshBuilder.CreateCylinder('sculpted waterfront tower '+i,{diameter:w,height:h,tessellation: i%3===0?20:8},scene);
- tower.position.set(x,7+h/2,z);tower.scaling.z=d/w;tower.material=i%2?glass:glassDark;
- if(i%2===0){const crown=B.MeshBuilder.CreateBox('tower crown feature '+i,{width:w*.7,height:8,depth:d*.7},scene);crown.position.set(x,7+h+4,z);crown.material=white;}
-}
-
-
-/* PLEXIMA city-detail pass: lane paint, traffic, palms and street furniture. */
-const lanePaint=material('bright road lane paint','#f6f0df');
-function laneDetails(path){
- for(let i=4;i<path.length-4;i+=9){const p=path[i],a=path[i-1],b=path[i+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
-  for(const side of [-1,1]){const m=B.MeshBuilder.CreateBox('broken lane marking',{width:3.8,height:.13,depth:.38},scene);m.position.set(p.x+nx*side*3,6.78,p.z+nz*side*3);m.rotation.y=Math.atan2(dx,dz);m.material=lanePaint;}
- }
-}
-spokes.forEach(laneDetails);
-const lampMat=material('streetlight metal','#697d84'),lampGlow=material('warm LED','#fff0c9');
-function streetLamp(x,z){const pole=B.MeshBuilder.CreateCylinder('streetlamp pole',{diameter:.42,height:8,tessellation:8},scene);pole.position.set(x,10,z);pole.material=lampMat;const arm=B.MeshBuilder.CreateBox('streetlamp arm',{width:3,height:.25,depth:.25},scene);arm.position.set(x+1.2,14,z);arm.material=lampMat;const head=B.MeshBuilder.CreateBox('LED lamp head',{width:1.2,height:.3,depth:.8},scene);head.position.set(x+2.3,14,z);head.material=lampGlow;}
-for(let i=0;i<32;i++){const a=i/32*Math.PI*2;streetLamp(Math.cos(a)*300,Math.sin(a)*250);}
-function palmTree(x,z,s=1){const stem=B.MeshBuilder.CreateCylinder('palm trunk',{diameter:.7*s,height:7*s,tessellation:8},scene);stem.position.set(x,10+3.5*s,z);stem.material=trunkMat;for(let j=0;j<7;j++){const a=j/7*Math.PI*2;const leaf=B.MeshBuilder.CreateBox('palm frond',{width:1*s,height:.3*s,depth:6*s},scene);leaf.position.set(x+Math.cos(a)*2*s,14+5*s,z+Math.sin(a)*2*s);leaf.rotation.y=-a;leaf.rotation.x=-.2;leaf.material=leafMat;}}
-for(let i=0;i<64;i++){const a=i/64*Math.PI*2;palmTree(Math.cos(a)*360,Math.sin(a)*300,.72+(i%3)*.12);}
-const trafficPaint=['#f5f1e8','#d5a54f','#3981a4','#c97562','#aebfc3','#2e4354'].map((c,i)=>material('vehicle paint '+i,c));
-function cityCar(x,z,angle,i){const g=new B.TransformNode('parked city car '+i,scene);const body=B.MeshBuilder.CreateBox('car body',{width:4.2,height:1.35,depth:7.8},scene);body.parent=g;body.position.y=1;body.material=trafficPaint[i%trafficPaint.length];const cabin=B.MeshBuilder.CreateBox('car cabin',{width:3.45,height:1.2,depth:3.7},scene);cabin.parent=g;cabin.position.set(0,2.1,-.3);cabin.material=glassDark;for(const sx of [-1,1])for(const sz of [-1,1]){const wh=B.MeshBuilder.CreateCylinder('car wheel',{diameter:1.35,height:.45,tessellation:12},scene);wh.parent=g;wh.rotation.z=Math.PI/2;wh.position.set(sx*2.12,.65,sz*2.5);wh.material=roadMat;}g.position.set(x,6.8,z);g.rotation.y=angle;}
-for(let i=0;i<16;i++){const p=spokes[i%spokes.length],idx=Math.floor((i+1)*p.length/18),pt=p[idx],a=p[Math.max(0,idx-1)],b=p[Math.min(p.length-1,idx+1)];cityCar(pt.x+(i%2?3:-3),pt.z,Math.atan2(b.x-a.x,b.z-a.z),i);}
-const accentCoral=material('coastal coral architecture','#df9273'),accentGold=material('coastal gold architecture','#d9b66e');
-for(let i=0;i<8;i++){const x=-330+i*94,z=285;const p=B.MeshBuilder.CreateBox('coastal pavilion '+i,{width:25,height:12+(i%3)*3,depth:17},scene);p.position.set(x,13,z);p.material=i%2?accentCoral:accentGold;const roof=B.MeshBuilder.CreateBox('pavilion roof '+i,{width:28,height:1.2,depth:20},scene);roof.position.set(x,20+(i%3)*3,z);roof.material=white;}
-
-camera.setTarget(new B.Vector3(0,8,0));engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());loading.style.display='none';
+const ground=fanMesh('HUGE AMOEBA SHAPED PLAIN LAND',points,0,landMat);
+// Wide, softly visible sandy coastal rim, made as a continuous ribbon.
+const outer=[],inner=[];
+for(let i=0;i<=N;i++){const p=points[i%N],scale=1.012;outer.push(new B.Vector3(p.x*scale,-3,p.z*scale));inner.push(new B.Vector3(p.x*.996,-3,p.z*.996));}
+const beach=B.MeshBuilder.CreateRibbon('continuous sandy shoreline',{pathArray:[outer,inner],sideOrientation:B.Mesh.DOUBLESIDE},scene);beach.material=coastMat;
+const edge=B.MeshBuilder.CreateRibbon('outer wet coastline',{pathArray:[points.map(p=>new B.Vector3(p.x*1.014,-7,p.z*1.014)),points.map(p=>new B.Vector3(p.x*1.008,-7,p.z*1.008))],sideOrientation:B.Mesh.DOUBLESIDE},scene);edge.material=seaMat;
+camera.setTarget(new B.Vector3(0,0,0));
+engine.runRenderLoop(()=>scene.render());
+window.addEventListener('resize',()=>engine.resize());
+loading.style.display='none';
 })();
-</script></body></html>
+</script>
+</body>
+</html>
