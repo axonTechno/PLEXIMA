@@ -1,134 +1,57 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#4b9eb8">
-<title>PLEXIMA — Island Map Blockout</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#287d9b"><title>PLEXIMA — Open Island</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#4b9eb8;font-family:Arial,sans-serif}
-#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
-#hud{position:fixed;left:18px;top:16px;color:#fff;text-shadow:0 2px 8px #17485c;pointer-events:none}
-#hud strong{display:block;font-size:15px;letter-spacing:3px}#hud span{display:block;margin-top:6px;font-size:10px;letter-spacing:1.5px}
-#help{position:fixed;right:14px;bottom:14px;padding:9px 12px;border-radius:10px;background:#ffffffdc;color:#243746;font-size:10px;line-height:1.6;pointer-events:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#4b9eb8;color:white;font-size:13px;letter-spacing:2px;z-index:3}
-@media(max-width:600px){#hud{left:11px;top:11px}#help{font-size:9px;right:8px;bottom:8px}}
-</style>
-</head>
-<body>
-<canvas id="renderCanvas"></canvas>
-<div id="hud"><strong>PLEXIMA</strong><span>GIANT ISLAND · CENTRAL BLUE-GLASS SUPERTALL</span></div>
-<div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div>
-<div id="loading">GENERATING GIANT ISLAND…</div>
-<script src="https://cdn.babylonjs.com/babylon.js"></script>
-<script>
-(()=> {
-const canvas=document.getElementById('renderCanvas'),loading=document.getElementById('loading');
-if(!window.BABYLON){loading.textContent='Babylon.js could not load. Connect once to load the game.';return;}
-const B=BABYLON,engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true});
-const scene=new B.Scene(engine);
-scene.clearColor=new B.Color4(.20,.53,.66,1);
-scene.ambientColor=new B.Color3(.8,.8,.8);
-const camera=new B.ArcRotateCamera('islandCamera',-Math.PI/2.25,1.05,7600,new B.Vector3(0,0,0),scene);
-camera.lowerRadiusLimit=500;camera.upperRadiusLimit=15000;camera.lowerBetaLimit=.12;camera.upperBetaLimit=1.52;camera.wheelPrecision=12;camera.panningSensibility=85;camera.attachControl(canvas,true);
-const hemi=new B.HemisphericLight('skyLight',new B.Vector3(0,1,0),scene);hemi.intensity=.95;
-const sun=new B.DirectionalLight('sun',new B.Vector3(-.5,-1,.3),scene);sun.position=new B.Vector3(5000,8000,-4000);sun.intensity=1.05;
-function mat(name,color){const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);m.specularColor=new B.Color3(.12,.15,.16);return m;}
-const seaMat=mat('deep blue ocean','#287f9d');
-const landMat=mat('plain island ground','#9ca98b');
-const coastMat=mat('pale sandy shoreline','#d9c59d');
-const ocean=B.MeshBuilder.CreateGround('endless surrounding sea',{width:16000,height:14000,subdivisions:2},scene);
-ocean.position.y=-24;ocean.material=seaMat;
-
-// A smooth, irregular amoeba-like coastline. Its footprint is roughly 100x
-// the previous island area: the old island was about 764 x 646 units;
-// this landmass is about 7,600 x 6,400 units.
-const N=240,rx=3800,rz=3200,points=[];
-for(let i=0;i<N;i++){
- const a=i/N*Math.PI*2;
- const wobble=1+.105*Math.sin(3*a+.45)+.065*Math.sin(5*a-1.1)+.035*Math.cos(8*a+.3)+.018*Math.sin(11*a);
- points.push(new B.Vector3(Math.cos(a)*rx*wobble,0,Math.sin(a)*rz*wobble));
-}
-function fanMesh(name,ring,y,material){
- const positions=[0,y,0],indices=[],uvs=[.5,.5];
- for(const p of ring){positions.push(p.x,y,p.z);uvs.push(.5+p.x/(rx*2.4),.5+p.z/(rz*2.4));}
- for(let i=0;i<ring.length;i++){const a=i+1,b=(i+1)%ring.length+1;indices.push(0,a,b);}
- const mesh=new B.Mesh(name,scene),vd=new B.VertexData();
- vd.positions=positions;vd.indices=indices;vd.uvs=uvs;vd.normals=[];
- B.VertexData.ComputeNormals(positions,indices,vd.normals);vd.applyToMesh(mesh);mesh.material=material;return mesh;
-}
-const ground=fanMesh('HUGE AMOEBA SHAPED PLAIN LAND',points,0,landMat);
-// Wide, softly visible sandy coastal rim, made as a continuous ribbon.
-const outer=[],inner=[];
-for(let i=0;i<=N;i++){const p=points[i%N],scale=1.012;outer.push(new B.Vector3(p.x*scale,-3,p.z*scale));inner.push(new B.Vector3(p.x*.996,-3,p.z*.996));}
-const beach=B.MeshBuilder.CreateRibbon('continuous sandy shoreline',{pathArray:[outer,inner],sideOrientation:B.Mesh.DOUBLESIDE},scene);beach.material=coastMat;
-const edge=B.MeshBuilder.CreateRibbon('outer wet coastline',{pathArray:[points.map(p=>new B.Vector3(p.x*1.014,-7,p.z*1.014)),points.map(p=>new B.Vector3(p.x*1.008,-7,p.z*1.008))],sideOrientation:B.Mesh.DOUBLESIDE},scene);edge.material=seaMat;
-
-// CENTRAL SUPERTALL BLUE-GLASS LANDMARK
-// Placed at the exact centre of the island (0, 0, 0).
-const plazaMat=mat('tower plaza stone','#c5d0d2');
-const podiumMat=mat('podium blue glass','#397f9e');
-const glassMat=new B.StandardMaterial('deep sapphire curtain wall',scene);
-glassMat.diffuseColor=new B.Color3(.055,.31,.57);
-glassMat.emissiveColor=new B.Color3(.012,.075,.16);
-glassMat.specularColor=new B.Color3(.9,.96,1);
-glassMat.specularPower=128;
-glassMat.alpha=.91;
-const brightGlass=new B.StandardMaterial('blue reflective glass highlights',scene);
-brightGlass.diffuseColor=new B.Color3(.19,.62,.86);
-brightGlass.emissiveColor=new B.Color3(.025,.11,.19);
-brightGlass.specularColor=new B.Color3(1,1,1);
-brightGlass.specularPower=160;
-const metalMat=mat('tower silver structural trim','#b7d0df');
-function towerBox(name,w,h,d,y,material,x=0,z=0){
- const m=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
- m.position.set(x,y+h/2,z);m.material=material;return m;
-}
-towerBox('central arrival plaza',330,3,330,1,plazaMat);
-towerBox('grand podium lower level',250,48,250,3,podiumMat);
-towerBox('grand podium upper level',205,38,205,51,glassMat);
-towerBox('podium roof terrace',175,5,175,89,plazaMat);
-// Tall, gently tapering stacked curtain-wall shaft.
-const tiers=[
- {w:154,d:154,h:120,y:94},
- {w:142,d:142,h:125,y:214},
- {w:128,d:128,h:125,y:339},
- {w:113,d:113,h:125,y:464},
- {w:98,d:98,h:125,y:589},
- {w:82,d:82,h:125,y:714},
- {w:65,d:65,h:105,y:839}
-];
-for(let i=0;i<tiers.length;i++){
- const t=tiers[i];
- towerBox('supertall blue glass tier '+i,t.w,t.h,t.d,t.y,glassMat);
- // Fine silver corner lines emphasize the full height and taper.
- const fin=5;
- for(const sx of [-1,1]) for(const sz of [-1,1]){
-  towerBox('silver vertical corner mullion '+i,fin,t.h+1,fin,t.y,metalMat,sx*(t.w/2-2.5),sz*(t.d/2-2.5));
- }
- // Narrow reflective strips on each face create a glass curtain-wall rhythm.
- const strip=3.2;
- for(let k=-2;k<=2;k++){
-  const offset=k*t.w*.145;
-  towerBox('front reflective glass strip '+i,strip,t.h-4,1.2,t.y+2,brightGlass,offset,-t.d/2-0.8);
-  towerBox('rear reflective glass strip '+i,strip,t.h-4,1.2,t.y+2,brightGlass,offset,t.d/2+0.8);
-  towerBox('left reflective glass strip '+i,1.2,t.h-4,strip,t.y+2,brightGlass,-t.w/2-0.8,offset);
-  towerBox('right reflective glass strip '+i,1.2,t.h-4,strip,t.y+2,brightGlass,t.w/2+0.8,offset);
- }
-}
-// Crown and needle-like spire make it the unmistakable tallest structure.
-towerBox('illuminated crown',54,38,54,944,brightGlass);
-const spireMat=mat('silver spire','#dcecf5');
-const spire=B.MeshBuilder.CreateCylinder('very tall central spire',{height:210,diameterTop:1.5,diameterBottom:9,tessellation:12},scene);
-spire.position.set(0,1087,0);spire.material=spireMat;
-const beacon=B.MeshBuilder.CreateSphere('spire beacon',{diameter:9,segments:12},scene);
-beacon.position.set(0,1193,0);beacon.material=brightGlass;
-
-camera.setTarget(new B.Vector3(0,0,0));
-engine.runRenderLoop(()=>scene.render());
-window.addEventListener('resize',()=>engine.resize());
-loading.style.display='none';
-})();
-</script>
-</body>
-</html>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#287d9b;font-family:Arial,sans-serif}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}#hud{position:fixed;left:18px;top:16px;color:#fff;text-shadow:0 2px 9px #123b50;pointer-events:none}#hud strong{display:block;font-size:15px;letter-spacing:3px}#hud span{display:block;margin-top:6px;font-size:10px;letter-spacing:1.4px}#help{position:fixed;right:14px;bottom:14px;padding:9px 12px;border-radius:10px;background:#ffffffdf;color:#243746;font-size:10px;line-height:1.6;pointer-events:none}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#287d9b;color:white;font-size:13px;letter-spacing:2px;z-index:3}@media(max-width:600px){#hud{left:11px;top:11px}#help{font-size:9px;right:8px;bottom:8px}}
+</style></head><body><canvas id="renderCanvas"></canvas><div id="hud"><strong>PLEXIMA</strong><span>MEGA ISLAND · NORTH PARK DISTRICT · BLUE-GLASS SUPERTALL</span></div><div id="help">DRAG · ROTATE &nbsp; | &nbsp; PINCH / WHEEL · ZOOM<br>RIGHT-DRAG · PAN</div><div id="loading">BUILDING PLEXIMA WORLD…</div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script><script>
+(()=>{const canvas=document.getElementById('renderCanvas'),loading=document.getElementById('loading');if(!window.BABYLON){loading.textContent='Connect once to load the 3D engine.';return}
+const B=BABYLON,engine=new B.Engine(canvas,true,{stencil:true,adaptToDeviceRatio:true}),scene=new B.Scene(engine);scene.clearColor=new B.Color4(.22,.53,.65,1);
+const camera=new B.ArcRotateCamera('world camera',-Math.PI/2.2,1.08,15500,new B.Vector3(0,0,0),scene);camera.lowerRadiusLimit=900;camera.upperRadiusLimit=34000;camera.lowerBetaLimit=.12;camera.upperBetaLimit=1.53;camera.wheelPrecision=9;camera.panningSensibility=90;camera.attachControl(canvas,true);
+const hemi=new B.HemisphericLight('soft sky',new B.Vector3(0,1,0),scene);hemi.intensity=.92;const sun=new B.DirectionalLight('sun',new B.Vector3(-.45,-1,.32),scene);sun.position.set(9000,13000,-7000);sun.intensity=1.12;
+function mat(n,c,s=.16){const m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(s,s,s);return m}
+const sea=mat('deep coastal ocean','#287d9b',.55),grass=mat('natural island turf','#829b70'),beach=mat('warm fine sand','#d9c49a'),road=mat('smooth charcoal asphalt','#343c43',.24),line=mat('road markings','#e8e5d9'),curb=mat('light granite curbs','#b8bcb5'),parkGrass=mat('park green','#648b59'),pathMat=mat('park pale stone paths','#d4d4c5');
+const water=B.MeshBuilder.CreateGround('ocean surrounding the whole island',{width:34000,height:30000,subdivisions:2},scene);water.position.y=-28;water.material=sea;
+// Gigantic irregular island: approximately 20 km by 16 km of continuous open land.
+const N=360,rx=10000,rz=8200,coast=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,w=1+.075*Math.sin(3*a+.5)+.045*Math.sin(5*a-1)+.026*Math.cos(8*a)+.014*Math.sin(13*a+.3);coast.push(new B.Vector3(Math.cos(a)*rx*w,0,Math.sin(a)*rz*w))}
+function disk(name,ring,y,material){const p=[0,y,0],ix=[],uv=[.5,.5];for(const q of ring){p.push(q.x,y,q.z);uv.push(.5+q.x/(rx*2.3),.5+q.z/(rz*2.3))}for(let i=0;i<ring.length;i++)ix.push(0,i+1,(i+1)%ring.length+1);const m=new B.Mesh(name,scene),v=new B.VertexData();v.positions=p;v.indices=ix;v.uvs=uv;v.normals=[];B.VertexData.ComputeNormals(p,ix,v.normals);v.applyToMesh(m);m.material=material;return m}
+disk('one continuous giant amoeba-shaped island',coast,0,grass);
+const out=[],inn=[];for(let i=0;i<=N;i++){const p=coast[i%N];out.push(new B.Vector3(p.x*1.012,-2,p.z*1.012));inn.push(new B.Vector3(p.x*.997,-2,p.z*.997))}const shore=B.MeshBuilder.CreateRibbon('wide continuous sandy beach',{pathArray:[out,inn],sideOrientation:B.Mesh.DOUBLESIDE},scene);shore.material=beach;
+// Flat road ribbon following a smooth centreline. The large central land stays deliberately open.
+function roadPath(name,pts,width){const left=[],right=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;left.push(new B.Vector3(pts[i].x+nx*width/2,3,pts[i].z+nz*width/2));right.push(new B.Vector3(pts[i].x-nx*width/2,3,pts[i].z-nz*width/2))}const m=B.MeshBuilder.CreateRibbon(name,{pathArray:[left,right],sideOrientation:B.Mesh.DOUBLESIDE},scene);m.material=road;return m}
+function ringRoad(name,cx,cz,r,w){const a=[],b=[];for(let i=0;i<=240;i++){const t=i/240*Math.PI*2;a.push(new B.Vector3(cx+Math.cos(t)*(r+w/2),4,cz+Math.sin(t)*(r+w/2)));b.push(new B.Vector3(cx+Math.cos(t)*(r-w/2),4,cz+Math.sin(t)*(r-w/2)))}const m=B.MeshBuilder.CreateRibbon(name,{pathArray:[a,b],sideOrientation:B.Mesh.DOUBLESIDE},scene);m.material=road;return m}
+function roadDash(name,x,z,rot){const d=B.MeshBuilder.CreateBox(name,{width:5,height:.7,depth:42},scene);d.position.set(x,4.2,z);d.rotation.y=rot;d.material=line}
+const cityZ=-5900;
+// The hand-drawn winding access road links the coast to the circular park/city.
+const access=[new B.Vector3(0,0,-8200),new B.Vector3(-80,0,-7900),new B.Vector3(-40,0,-7550),new B.Vector3(130,0,-7200),new B.Vector3(330,0,-6850),new B.Vector3(390,0,-6500),new B.Vector3(240,0,-6200),new B.Vector3(0,0,-5900)];roadPath('wide curved grand approach road',access,150);
+for(let i=0;i<7;i++){const p=access[i+1];roadDash('approach lane dash '+i,p.x,p.z,Math.atan2(access[i+2].x-access[i].x,access[i+2].z-access[i].z))}
+ringRoad('outer circular boulevard',0,cityZ,1900,118);ringRoad('inner circular boulevard',0,cityZ,1320,92);
+// Park is a clean circular green centre inside the ring roads.
+const park=B.MeshBuilder.CreateCylinder('large circular central park',{diameter:1880,height:12,tessellation:128},scene);park.position.set(0,2,cityZ);park.material=parkGrass;
+const parkWalk=B.MeshBuilder.CreateTorus('park walking loop',{diameter:1160,thickness:24,tessellation:128},scene);parkWalk.position.set(0,10,cityZ);parkWalk.material=pathMat;
+const plaza=B.MeshBuilder.CreateCylinder('central tower plaza',{diameter:520,height:18,tessellation:96},scene);plaza.position.set(0,14,cityZ);plaza.material=curb;
+// Glass and structure palette.
+const glass=new B.StandardMaterial('deep blue reflective curtain wall',scene);glass.diffuseColor=new B.Color3(.045,.25,.48);glass.emissiveColor=new B.Color3(.012,.055,.11);glass.specularColor=new B.Color3(.92,.97,1);glass.specularPower=128;
+const glassLight=new B.StandardMaterial('sunlit blue glass panels',scene);glassLight.diffuseColor=new B.Color3(.19,.57,.78);glassLight.emissiveColor=new B.Color3(.025,.09,.15);glassLight.specularColor=new B.Color3(1,1,1);glassLight.specularPower=160;
+const steel=mat('brushed silver steel','#c5d5dc',.85),podium=mat('tower podium stone','#657f8b',.4);
+function box(n,w,h,d,x,y,z,m){const q=B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);q.position.set(x,y+h/2,z);q.material=m;return q}
+const tz=cityZ;box('grand tower podium lower',430,90,430,0,18,tz,podium);box('grand tower podium upper',340,75,340,0,108,tz,glass);box('podium roof terrace',300,12,300,0,183,tz,curb);
+// Tallest structure on the entire island: slender tapered blue-glass supertall.
+const tiers=[{w:260,h:220,y:195},{w:238,h:230,y:415},{w:214,h:240,y:645},{w:190,h:240,y:885},{w:164,h:240,y:1125},{w:138,h:230,y:1365},{w:108,h:190,y:1595}];
+for(let i=0;i<tiers.length;i++){const t=tiers[i];box('supertall glass tower section '+i,t.w,t.h,t.w,0,t.y,tz,glass);for(const s of [-1,1]){box('tower silver facade fin '+i,5,t.h+2,5,s*(t.w/2-3),t.y,tz,steel);box('tower blue reflective front mullion '+i,3,t.h-8,1.5,s* t.w*.23,t.y+4,tz-t.w/2-1,glassLight);box('tower blue reflective rear mullion '+i,3,t.h-8,1.5,s*t.w*.23,t.y+4,tz+t.w/2+1,glassLight)}}
+box('tower illuminated crown',90,65,90,0,1785,tz,glassLight);const spire=B.MeshBuilder.CreateCylinder('signature needle spire',{height:430,diameterTop:2,diameterBottom:18,tessellation:16},scene);spire.position.set(0,2032,tz);spire.material=steel;
+const beacon=B.MeshBuilder.CreateSphere('spire beacon',{diameter:13,segments:16},scene);beacon.position.set(0,2248,tz);beacon.material=glassLight;
+// Distinct mid-rise architecture around the circular district; no repeated cloned blocks.
+let seed=721;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const midMats=['#879ba5','#a5b2b4','#6f8794','#c0b9a7','#708d9b'].map((c,i)=>mat('midrise facade '+i,c,.42));
+function midBuilding(i,x,z){const w=90+rnd()*110,d=90+rnd()*120,h=130+rnd()*310,m=midMats[Math.floor(rnd()*midMats.length)];box('unique midrise '+i,w,h,d,x,4,z,m);box('midrise roof cap '+i,w*.78,9,d*.78,x,h+4,z,steel);for(let f=-1;f<=1;f++){const win=box('vertical blue window band '+i+' '+f,5,h*.82,1.4,x+f*w*.25,h*.09,z-d/2-.8,glassLight)}}
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=1530+(i%3)*105;midBuilding(i,Math.cos(a)*r,cityZ+Math.sin(a)*r)}
+// Small/medium homes in two low-density neighbourhood clusters, leaving the giant island mostly empty.
+const homeMat=mat('warm modern home plaster','#d7d2c4',.24),roofMat=mat('dark home roof','#56636a',.22);
+function home(i,x,z){const w=54+rnd()*35,d=48+rnd()*30,h=28+rnd()*18;box('individual modern home '+i,w,h,d,x,4,z,homeMat);const r=B.MeshBuilder.CreateCylinder('pitched-roof inspired clean roof '+i,{diameterTop:0,diameterBottom:Math.max(w,d)*.9,height:16,tessellation:4},scene);r.rotation.y=Math.PI/4;r.position.set(x,h+12,z);r.material=roofMat;box('home blue window '+i,Math.max(8,w*.22),h*.48,1.5,x,8,z-d/2-.9,glassLight)}
+for(let cluster=0;cluster<2;cluster++){const cx=cluster===0?-2900:3000,cz=cluster===0?-4000:-3000;for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=500+(i%3)*95;home(cluster*18+i,cx+Math.cos(a)*r,cz+Math.sin(a)*r)}}
+// Sparse palms and park trees, using varied positions rather than copy-pasted buildings.
+const trunk=mat('palm trunks','#806348'),leaf=mat('palm leaves','#3c7951');function tree(i,x,z,scale=1){const t=B.MeshBuilder.CreateCylinder('palm trunk '+i,{height:95*scale,diameterTop:10*scale,diameterBottom:17*scale,tessellation:8},scene);t.position.set(x,48*scale,z);t.material=trunk;for(let k=0;k<6;k++){const a=k*Math.PI/3,fr=B.MeshBuilder.CreateCylinder('palm frond '+i+' '+k,{height:95*scale,diameterTop:2,diameterBottom:13*scale,tessellation:6},scene);fr.position.set(x+Math.cos(a)*32*scale,92*scale,z+Math.sin(a)*32*scale);fr.rotation.z=-.55;fr.rotation.y=-a;fr.material=leaf}}
+for(let i=0;i<36;i++){const a=i/36*Math.PI*2;tree(i,Math.cos(a)*820,cityZ+Math.sin(a)*820,.75+rnd()*.45)}
+// Keep the huge central and southern land areas intentionally undeveloped for future map design.
+camera.setTarget(new B.Vector3(0,0,-2500));engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());loading.style.display='none';
+})();</script></body></html>
